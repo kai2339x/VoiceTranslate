@@ -65,6 +65,5 @@ dotnet run --project Traslate/Traslate.csproj
 
 ## Screenshots
 
-<img width="934" height="684" alt="Captura de pantalla 2026-12-05 044428" src="https://github.com/user-attachments/assets/952db491-6e37-49b5-b522-60e0c6c2bec9" />
 <img width="970" height="768" alt="Captura de pantalla 2026-12-05 060751" src="https://github.com/user-attachments/assets/d53c5748-f41b-4341-aa08-b5b9524a9577" />
 <img width="929" height="679" alt="Captura de pantalla 2026-12-05 064739" src="https://github.com/user-attachments/assets/e42738bd-7bfb-40b4-9465-d7b46b948d44" />
