@@ -110,7 +110,7 @@ public partial class MainWindow : Window
                 }
             }
 
-            if (original.Length == 0)
+            if (original.Length == 0 || WhisperTranscriptionService.IsNoiseLabel(original))
             {
                 txtStatus.Text = "No se detectó voz";
                 return;

@@ -1,5 +1,4 @@
 using System.IO;
-using System.Text.RegularExpressions;
 using Whisper.net;
 
 namespace VoiceBridge.Services;
@@ -8,9 +7,10 @@ internal sealed class WhisperTranscriptionService : IDisposable
 {
     public static IReadOnlyList<string> SupportedModels { get; } = Array.AsReadOnly(new[] { "tiny", "base", "small" });
 
-    private static readonly Regex NoiseOnly = new(
-        @"\A(?:\s*(?:\[[^\[\]()]+\]|\([^\[\]()]+\)))+\z",
-        RegexOptions.NonBacktracking);
+    private static readonly HashSet<string> NoiseLabels = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "[Música]", "[Music]", "(Música)", "(Music)"
+    };
 
     private WhisperFactory? factory;
     private string? loadedModel;
@@ -42,9 +42,10 @@ internal sealed class WhisperTranscriptionService : IDisposable
                 segments.Add(segment.Text.Trim());
         }
 
-        string transcript = string.Join(" ", segments).Trim();
-        return NoiseOnly.IsMatch(transcript) ? string.Empty : transcript;
+        return string.Join(" ", segments).Trim();
     }
+
+    public static bool IsNoiseLabel(string transcript) => NoiseLabels.Contains(transcript);
 
     public void ReleaseModel()
     {
