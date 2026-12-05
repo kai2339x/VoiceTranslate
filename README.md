@@ -6,19 +6,37 @@ Aplicación de escritorio para Windows que graba voz, la transcribe localmente c
 
 - Windows, el SDK de .NET 10 o compatible y un micrófono.
 - Los modelos multilingües `ggml-tiny.bin`, `ggml-base.bin` y `ggml-small.bin` en `Traslate/Models/`. La compilación copia los archivos disponibles a la carpeta `Models/` junto al ejecutable. `tiny`, `base` y `small` se pueden seleccionar desde la ventana.
-- Una conexión a Internet y una clave de un recurso de Azure Translator en la región `westus2` para traducir.
+- Una conexión a Internet y un recurso de Azure Translator para traducir.
 
-## Compilar y ejecutar
+## Configurar Azure Translator
 
-Desde la raíz del repositorio, configura la clave en la sesión de PowerShell y ejecuta la aplicación desde esa misma sesión.
+- `AZURE_TRANSLATOR_KEY` contiene la clave de tu recurso de Azure Translator. Sin ella, la aplicación puede transcribir y muestra cómo habilitar la traducción.
+- `AZURE_TRANSLATOR_REGION` indica la región del recurso. Debe coincidir con la región del recurso que emitió la clave para que Azure autentique las solicitudes. Si la variable no existe, está vacía o solo contiene espacios, se usa `westus2`.
+
+Para configurar la sesión actual de PowerShell, sustituye el marcador de la clave y usa la región de tu recurso. Ejecuta la aplicación desde esa misma sesión.
 
 ```powershell
 $env:AZURE_TRANSLATOR_KEY = '<clave de Azure Translator>'
-dotnet build Traslate/Traslate.csproj
-dotnet run --project Traslate/Traslate.csproj
+$env:AZURE_TRANSLATOR_REGION = 'westus2'
 ```
 
-Sin la clave, la aplicación puede transcribir y muestra cómo habilitar la traducción.
+Para guardar ambas variables para futuras sesiones de tu usuario, puedes usar `setx`.
+
+```powershell
+setx AZURE_TRANSLATOR_KEY '<clave de Azure Translator>'
+setx AZURE_TRANSLATOR_REGION 'westus2'
+```
+
+Después de usar `setx`, cierra y vuelve a abrir Visual Studio o la terminal para que lean los nuevos valores.
+
+## Compilar y ejecutar
+
+Desde la raíz del repositorio, ejecuta estos comandos.
+
+```powershell
+dotnet build Traslate.slnx
+dotnet run --project Traslate/Traslate.csproj
+```
 
 ## Uso
 

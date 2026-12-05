@@ -20,13 +20,16 @@ internal sealed class TranslationService
         if (string.IsNullOrWhiteSpace(key))
             throw new InvalidOperationException(MissingKeyMessage);
 
+        string? configuredRegion = Environment.GetEnvironmentVariable("AZURE_TRANSLATOR_REGION");
+        string region = string.IsNullOrWhiteSpace(configuredRegion) ? "westus2" : configuredRegion.Trim();
+
         string url = $"{Endpoint}&from={Uri.EscapeDataString(from)}&to={Uri.EscapeDataString(to)}";
         using var request = new HttpRequestMessage(HttpMethod.Post, url)
         {
             Content = JsonContent.Create(new[] { new { text } })
         };
         request.Headers.Add("Ocp-Apim-Subscription-Key", key.Trim());
-        request.Headers.Add("Ocp-Apim-Subscription-Region", "westus2");
+        request.Headers.Add("Ocp-Apim-Subscription-Region", region);
 
         using var response = await Client.SendAsync(request, cancellationToken);
         if (!response.IsSuccessStatusCode)
