@@ -1,54 +1,70 @@
 # VoiceTranslate
 
-Aplicación de escritorio para Windows que graba voz, la transcribe localmente con Whisper y traduce el texto con Azure AI Translator.
+VoiceTranslate is a Windows desktop app built with C# and WPF. It records audio from your microphone, transcribes speech locally with Whisper, and translates the resulting text with Azure AI Translator.
 
-## Requisitos
+## Requirements
 
-- Windows, el SDK de .NET 10 o compatible y un micrófono.
-- Los modelos multilingües `ggml-tiny.bin`, `ggml-base.bin` y `ggml-small.bin` en `Traslate/Models/`. La compilación copia los archivos disponibles a la carpeta `Models/` junto al ejecutable. `tiny`, `base` y `small` se pueden seleccionar desde la ventana.
-- Una conexión a Internet y un recurso de Azure Translator para traducir.
+- Windows and the .NET 10 SDK to build and run the project from source.
+- A microphone.
+- At least one supported multilingual Whisper model in `Traslate/Models/`.
+- An internet connection and an Azure Translator resource if you want to translate text. Local transcription works without Azure.
 
-## Configurar Azure Translator
+## Whisper Models
 
-- `AZURE_TRANSLATOR_KEY` contiene la clave de tu recurso de Azure Translator. Sin ella, la aplicación puede transcribir y muestra cómo habilitar la traducción.
-- `AZURE_TRANSLATOR_REGION` indica la región del recurso. Debe coincidir con la región del recurso que emitió la clave para que Azure autentique las solicitudes. Si la variable no existe, está vacía o solo contiene espacios, se usa `westus2`.
+Place your model files in `Traslate/Models/` before building the project. The build copies the available models to the `Models/` folder next to the executable. You can select a model from the app window.
 
-Para configurar la sesión actual de PowerShell, sustituye el marcador de la clave y usa la región de tu recurso. Ejecuta la aplicación desde esa misma sesión.
+| Model | File | When to use it |
+| --- | --- | --- |
+| Tiny | [`ggml-tiny.bin`](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.bin) | Fastest option for quick tests. |
+| Base | [`ggml-base.bin`](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin) | A balance between speed and transcription accuracy. |
+| Small | [`ggml-small.bin`](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin) | Typically more accurate, with higher memory usage and longer loading times. |
+
+The larger `ggml-base.bin` and `ggml-small.bin` files are excluded from Git to keep the repository lightweight. Download them separately if you want to use those models. If `ggml-tiny.bin` is missing from your checkout, download it using the same table.
+
+Keep the filenames shown above and use the multilingual models for speech in multiple languages.
+
+## Configure Azure Translator
+
+To enable translation, use the key and region from your Azure Translator resource.
+
+| Environment variable | Purpose |
+| --- | --- |
+| `AZURE_TRANSLATOR_KEY` | Your Azure Translator resource key. If it is missing, the app can still transcribe speech and shows how to enable translation. |
+| `AZURE_TRANSLATOR_REGION` | The region of the resource associated with your key. If unset, empty, or whitespace-only, the app defaults to `westus2`. |
+
+For the current PowerShell session, replace the key placeholder and set the region to match your Azure resource. Run the app from the same session.
 
 ```powershell
-$env:AZURE_TRANSLATOR_KEY = '<clave de Azure Translator>'
+$env:AZURE_TRANSLATOR_KEY = '<your Azure Translator key>'
 $env:AZURE_TRANSLATOR_REGION = 'westus2'
 ```
 
-Para guardar ambas variables para futuras sesiones de tu usuario, puedes usar `setx`.
+To save the variables for future sessions under your Windows user account, use `setx`.
 
 ```powershell
-setx AZURE_TRANSLATOR_KEY '<clave de Azure Translator>'
-setx AZURE_TRANSLATOR_REGION 'westus2'
+setx AZURE_TRANSLATOR_KEY "<your Azure Translator key>"
+setx AZURE_TRANSLATOR_REGION "westus2"
 ```
 
-Después de usar `setx`, cierra y vuelve a abrir Visual Studio o la terminal para que lean los nuevos valores.
+After running `setx`, close and reopen Visual Studio or your terminal so it picks up the new values. Keep your Azure key private and out of version control.
 
-## Compilar y ejecutar
+## Build and Run
 
-Desde la raíz del repositorio, ejecuta estos comandos.
+Run these commands from the repository root.
 
 ```powershell
 dotnet build Traslate.slnx
 dotnet run --project Traslate/Traslate.csproj
 ```
 
-## Uso
+## Usage
 
-1. Selecciona un micrófono, un modelo de Whisper y los idiomas de origen y destino.
-2. Pulsa **Iniciar grabación** o **Ctrl+R**. Habla y pulsa **Detener grabación** o **Ctrl+R** de nuevo.
-3. Usa **Copiar** junto al texto que necesites o **Limpiar ambos textos** para borrar los resultados.
+1. Select a microphone, a Whisper model, and your source and target languages.
+2. Click **Iniciar grabación** (Start recording) or press **Ctrl+R**. Speak, then click **Detener grabación** (Stop recording) or press **Ctrl+R** again.
+3. Use **Copiar** (Copy) next to the text you want to copy, or **Limpiar ambos textos** (Clear both texts) to clear the results.
 
-## Capturas de la versión anterior
+## Screenshots
 
-
-<img width="1169" height="924" alt="image" src="https://github.com/user-attachments/assets/0e3b5d27-9b9f-4403-9404-87f643683543" />
-
-<img width="1176" height="931" alt="image" src="https://github.com/user-attachments/assets/d081ef20-f9c5-4bf3-960c-a7cb5cf89ed3" />
-
-<img width="1166" height="923" alt="image" src="https://github.com/user-attachments/assets/4e010cf8-21b0-477a-860c-38af036dd9ec" />
+<img width="934" height="684" alt="Captura de pantalla 2026-12-05 044428" src="https://github.com/user-attachments/assets/952db491-6e37-49b5-b522-60e0c6c2bec9" />
+<img width="970" height="768" alt="Captura de pantalla 2026-12-05 060751" src="https://github.com/user-attachments/assets/d53c5748-f41b-4341-aa08-b5b9524a9577" />
+<img width="929" height="679" alt="Captura de pantalla 2026-12-05 064739" src="https://github.com/user-attachments/assets/e42738bd-7bfb-40b4-9465-d7b46b948d44" />
