@@ -1,81 +1,118 @@
-﻿<Window x:Class="VoiceBridge.MainWindow"
+<Window x:Class="VoiceBridge.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="VoiceBridge"
-        Height="750"
-        Width="950"
-        Background="#1E1E1E">
+        Title="VoiceTranslate" Language="es" Height="690" Width="950"
+        MinHeight="500" MinWidth="700" Background="#161A22" Foreground="#F2F5FA"
+        FontFamily="Segoe UI" FontSize="14" PreviewKeyDown="WindowPreviewKeyDown">
+    <Window.Resources>
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="#F2F5FA"/>
+            <Setter Property="Padding" Value="0,0,0,6"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="MinHeight" Value="32"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#202632"/>
+            <Setter Property="Foreground" Value="#F2F5FA"/>
+            <Setter Property="BorderBrush" Value="#526176"/>
+            <Setter Property="Padding" Value="12"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        </Style>
+    </Window.Resources>
 
-    <Grid Margin="20">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-        <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="VoiceTranslate" FontSize="30" FontWeight="SemiBold" Margin="0,0,0,18"/>
 
-            <!-- TITULO -->
-            <TextBlock Text=" VoiceTranslate"
-                       FontSize="30"
-                       FontWeight="Bold"
-                       Foreground="White"
-                       HorizontalAlignment="Center"
-                       Margin="0,0,0,30"/>
+        <Border Grid.Row="1" Padding="16" Background="#202632" CornerRadius="8">
+            <Grid x:Name="settingsPanel">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,12,0">
+                    <Label Content="Micrófono" Target="{Binding ElementName=microphoneSelector}"/>
+                    <ComboBox x:Name="microphoneSelector" DisplayMemberPath="Name"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                    <Label Content="Modelo Whisper" Target="{Binding ElementName=modelSelector}"/>
+                    <ComboBox x:Name="modelSelector" SelectionChanged="ModelChanged"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="0,0,12,0">
+                    <Label Content="Idioma de origen" Target="{Binding ElementName=sourceSelector}"/>
+                    <ComboBox x:Name="sourceSelector" DisplayMemberPath="Name"/>
+                </StackPanel>
+                <StackPanel Grid.Column="3">
+                    <Label Content="Idioma de destino" Target="{Binding ElementName=targetSelector}"/>
+                    <ComboBox x:Name="targetSelector" DisplayMemberPath="Name"/>
+                </StackPanel>
+            </Grid>
+        </Border>
 
-            <!-- BOTON -->
-            <Button x:Name="btnStartStop"
-                    Content="Start Listening"
-                    Width="220"
-                    Height="55"
-                    FontSize="18"
-                    HorizontalAlignment="Center"
-                    Click="btnStartStop_Click"
-                    Margin="0,0,0,30"/>
+        <Grid Grid.Row="2" Margin="0,16,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="btnStartStop" Content="Iniciar grabación" Click="StartStopClick"
+                    MinWidth="160" ToolTip="Iniciar o detener la grabación con Ctrl+R"/>
+            <TextBlock x:Name="txtStatus" Grid.Column="1" Margin="14,0,0,0"
+                       Text="Listo para grabar." Foreground="#BFD9FF" VerticalAlignment="Center"
+                       TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+        </Grid>
 
-            <!-- ESTADO -->
-            <TextBlock Text="Estado:"
-                       Foreground="White"
-                       FontSize="18"/>
+        <Grid Grid.Row="3">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="8"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-            <TextBlock x:Name="txtStatus"
-                       Text="Detenido"
-                       Foreground="LightGreen"
-                       FontSize="22"
-                       Margin="0,5,0,20"/>
+            <ProgressBar x:Name="progressIndicator" Grid.ColumnSpan="2" Height="4"
+                         IsIndeterminate="True" Visibility="Collapsed"
+                         AutomationProperties.Name="Procesando la grabación"/>
 
-            <!-- TEXTO ORIGINAL -->
-            <TextBlock Text="Texto Original:"
-                       Foreground="White"
-                       FontSize="18"/>
+            <DockPanel Grid.Row="1" Margin="0,8,8,0">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button x:Name="copyOriginal" DockPanel.Dock="Right" Content="Copiar"
+                            AutomationProperties.Name="Copiar texto original" Click="CopyOriginalClick"/>
+                    <Label Content="Texto original" Target="{Binding ElementName=txtDetected}" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBox x:Name="txtDetected"/>
+            </DockPanel>
 
-            <Border Background="#2D2D30"
-                    CornerRadius="10"
-                    Padding="15"
-                    Margin="0,10,0,20">
+            <DockPanel Grid.Row="1" Grid.Column="1" Margin="8,8,0,0">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button x:Name="copyTranslation" DockPanel.Dock="Right" Content="Copiar"
+                            AutomationProperties.Name="Copiar texto traducido" Click="CopyTranslationClick"/>
+                    <Label Content="Texto traducido" Target="{Binding ElementName=txtTranslated}" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBox x:Name="txtTranslated"/>
+            </DockPanel>
+        </Grid>
 
-                <TextBlock x:Name="txtDetected"
-                           Text="..."
-                           Foreground="White"
-                           FontSize="20"
-                           TextWrapping="Wrap"/>
-
-            </Border>
-
-            <!-- TEXTO TRADUCIDO -->
-            <TextBlock Text="Translated Text:"
-                       Foreground="White"
-                       FontSize="18"/>
-
-            <Border Background="#2D2D30"
-                    CornerRadius="10"
-                    Padding="15"
-                    Margin="0,10,0,0">
-
-                <TextBlock x:Name="txtTranslated"
-                           Text="..."
-                           Foreground="LightSkyBlue"
-                           FontSize="20"
-                           TextWrapping="Wrap"/>
-
-            </Border>
-
-        </StackPanel>
-
+        <Button x:Name="clearTexts" Grid.Row="4" Content="Limpiar ambos textos"
+                HorizontalAlignment="Right" Margin="0,14,0,0" Click="ClearTextsClick"/>
     </Grid>
 </Window>

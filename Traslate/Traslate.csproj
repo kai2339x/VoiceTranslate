@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -9,13 +9,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Models\ggml-tiny.bin" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Include="Models\ggml-tiny.bin">
+    <None Update="Models\ggml-tiny.bin;Models\ggml-base.bin;Models\ggml-small.bin">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
